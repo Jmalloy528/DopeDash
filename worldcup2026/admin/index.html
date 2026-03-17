@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Portal | DopeDash 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    :root{--bg:#0d1117;--panel:#141b25;--text:#f2f6fa;--muted:#9ea7b4;--gold:#d4af37;--green:#2db670;--red:#f05353}
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,sans-serif;background:var(--bg);color:var(--text)}
+    .auth{min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at top,#1c2433,var(--bg) 42%)}
+    .box{width:min(410px,94vw);background:var(--panel);padding:1.2rem;border:1px solid rgba(255,255,255,.08);border-radius:14px}
+    .gold{color:var(--gold)} input{width:100%;padding:.72rem;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:#0f141d;color:var(--text);margin:.45rem 0}
+    .btn{cursor:pointer;border:none;border-radius:9px;padding:.65rem .9rem;font-weight:700}
+    .primary{width:100%;background:linear-gradient(100deg,var(--gold),#a78320);color:#251800}
+    .error{color:var(--red);font-size:.88rem;min-height:18px}
+
+    .app{display:none}.layout{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+    .sidebar{background:#101720;border-right:1px solid rgba(255,255,255,.08);padding:1rem;position:sticky;top:0;height:100vh;overflow:auto}
+    .group{color:#768395;font-size:.8rem;margin:.7rem 0 .25rem}
+    .link{display:block;padding:.5rem .6rem;border-radius:8px;color:var(--muted);cursor:pointer}
+    .link.active,.link:hover{background:rgba(212,175,55,.15);color:#f3da8a}
+    .main{padding:1rem 1.2rem 2rem}
+    .head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.7rem}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem;margin:1rem 0}
+    .stat,.panel{background:var(--panel);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:.85rem}
+    .stat b{color:var(--gold);font-size:1.2rem}.muted{color:var(--muted)}
+    table{width:100%;border-collapse:collapse;font-size:.9rem}
+    th,td{padding:.55rem;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
+    .badge{font-size:.78rem;padding:.18rem .45rem;border-radius:999px}
+    .pending{background:rgba(245,181,59,.2);color:#ffce73}.delivered{background:rgba(45,182,112,.2);color:#9ef4c4}.processing{background:rgba(102,153,255,.2);color:#b9d0ff}
+    .section{display:none}.section.active{display:block}
+    .inline-btn{border:1px solid rgba(255,255,255,.2);background:transparent;color:var(--text);padding:.25rem .45rem;border-radius:6px;font-size:.75rem}
+    @media (max-width:860px){.layout{grid-template-columns:1fr}.sidebar{display:none;height:auto;position:static}}
+  </style>
+</head>
+<body>
+  <section class="auth" id="authView">
+    <form class="box" id="loginForm">
+      <h1>⚡ <span class="gold">Admin Portal</span></h1>
+      <p class="muted">Authorized management access only.</p>
+      <input id="adminUser" placeholder="Username" required />
+      <input id="adminPass" type="password" placeholder="Password" required />
+      <p class="error" id="errorMsg"></p>
+      <button type="submit" class="btn primary">Sign In</button>
+    </form>
+  </section>
+
+  <section class="app" id="appView">
+    <div class="layout">
+      <aside class="sidebar">
+        <h3>⚡ Admin Control</h3>
+        <div class="group">Overview</div>
+        <a class="link active" data-section="dashboard">Dashboard</a>
+        <a class="link" data-section="analytics">Analytics</a>
+        <div class="group">Management</div>
+        <a class="link" data-section="products">Products</a>
+        <a class="link" data-section="orders">Orders</a>
+        <a class="link" data-section="drivers">Drivers</a>
+        <a class="link" data-section="customers">Customers</a>
+        <div class="group">Settings</div>
+        <a class="link" data-section="settings">Settings</a>
+        <button class="btn primary" id="logoutBtn" style="margin-top:1rem">Logout</button>
+      </aside>
+      <main class="main">
+        <div class="head"><h2 id="sectionTitle">Dashboard</h2><span class="muted">World Cup 2026 Theme Control Panel</span></div>
+
+        <section class="section active" id="dashboard">
+          <div class="stats">
+            <article class="stat"><div class="muted">Today's Revenue</div><b>$12,480</b></article>
+            <article class="stat"><div class="muted">Orders Today</div><b>143</b></article>
+            <article class="stat"><div class="muted">Active Drivers</div><b>27</b></article>
+            <article class="stat"><div class="muted">Total Customers</div><b>8,934</b></article>
+          </div>
+          <article class="panel">
+            <h3>Recent Orders</h3>
+            <table>
+              <thead><tr><th>Order ID</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>#W26-901</td><td>Alex M.</td><td>$214</td><td><span class="badge pending">Pending</span></td></tr>
+                <tr><td>#W26-902</td><td>Jordan T.</td><td>$145</td><td><span class="badge processing">Processing</span></td></tr>
+                <tr><td>#W26-903</td><td>Carmen L.</td><td>$322</td><td><span class="badge delivered">Delivered</span></td></tr>
+              </tbody>
+            </table>
+          </article>
+        </section>
+
+        <section class="section" id="analytics"><article class="panel"><h3>Analytics</h3><p class="muted">Traffic, conversion, and revenue trend widgets can be integrated here.</p></article></section>
+
+        <section class="section" id="products">
+          <article class="panel">
+            <h3>Product Management</h3>
+            <table>
+              <thead><tr><th>Name</th><th>Category</th><th>THC</th><th>Price</th><th>Actions</th></tr></thead>
+              <tbody>
+                <tr><td>Atlas Indica Reserve</td><td>Flowers</td><td>29%</td><td>$58</td><td><button class="inline-btn">Edit</button> <button class="inline-btn">Delete</button></td></tr>
+                <tr><td>Hat-Trick Gummies</td><td>Edibles</td><td>5mg x 20</td><td>$30</td><td><button class="inline-btn">Edit</button> <button class="inline-btn">Delete</button></td></tr>
+              </tbody>
+            </table>
+            <button class="btn" style="margin-top:.7rem;background:#233247;color:#cbe3ff">+ Add Product</button>
+          </article>
+        </section>
+
+        <section class="section" id="orders"><article class="panel"><h3>Orders</h3><p class="muted">Full order queue with assignment and state transitions.</p></article></section>
+
+        <section class="section" id="drivers">
+          <article class="panel">
+            <h3>Driver Management</h3>
+            <table>
+              <thead><tr><th>Driver</th><th>Status</th><th>Rating</th><th>Deliveries</th></tr></thead>
+              <tbody>
+                <tr><td>driver1</td><td><span class="badge delivered">Online</span></td><td>4.9</td><td>824</td></tr>
+                <tr><td>driver2</td><td><span class="badge pending">Offline</span></td><td>4.7</td><td>673</td></tr>
+                <tr><td>driver3</td><td><span class="badge delivered">Online</span></td><td>5.0</td><td>912</td></tr>
+              </tbody>
+            </table>
+          </article>
+        </section>
+
+        <section class="section" id="customers"><article class="panel"><h3>Customer Management</h3><p class="muted">Customer records, loyalty tiers, and support tools.</p></article></section>
+        <section class="section" id="settings"><article class="panel"><h3>Settings</h3><p class="muted">Theme controls, permissions, and notification settings.</p></article></section>
+      </main>
+    </div>
+  </section>
+
+  <script>
+    const authView = document.getElementById('authView');
+    const appView = document.getElementById('appView');
+    const errorMsg = document.getElementById('errorMsg');
+
+    if (localStorage.getItem('adminLoggedIn') === 'true') showApp();
+
+    document.getElementById('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const user = document.getElementById('adminUser').value.trim();
+      const pass = document.getElementById('adminPass').value;
+      if (user === 'admin' && pass === 'wc2026admin') {
+        localStorage.setItem('adminLoggedIn', 'true');
+        showApp();
+      } else {
+        errorMsg.textContent = 'Invalid credentials. Use admin / wc2026admin.';
+      }
+    });
+
+    function showApp(){ authView.style.display='none'; appView.style.display='block'; }
+
+    const links = document.querySelectorAll('.link[data-section]');
+    const sections = document.querySelectorAll('.section');
+    const title = document.getElementById('sectionTitle');
+
+    links.forEach(link => link.addEventListener('click', () => {
+      const target = link.dataset.section;
+      links.forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+      sections.forEach(sec => sec.classList.toggle('active', sec.id === target));
+      title.textContent = target.charAt(0).toUpperCase() + target.slice(1);
+    }));
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('adminLoggedIn');
+      location.reload();
+    });
+  </script>
+</body>
+</html>

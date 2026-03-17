@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Driver Portal | DopeDash 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    :root{--bg:#0d1117;--panel:#141b25;--text:#f2f6fa;--muted:#9ea7b4;--gold:#d4af37;--green:#2db670;--red:#f05353;--amber:#f5b53b}
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,sans-serif;background:var(--bg);color:var(--text)}
+    .auth,.app{min-height:100vh}
+    .auth{display:grid;place-items:center;padding:1rem;background:radial-gradient(circle at top,#1c2433,var(--bg) 42%)}
+    .login-box{width:min(410px,94vw);background:var(--panel);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:1.2rem}
+    h1{font-family:'Playfair Display',serif;margin:.2rem 0 1rem}
+    .gold{color:var(--gold)} input{width:100%;padding:.72rem;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:#0f141d;color:var(--text);margin:.45rem 0}
+    button{cursor:pointer;border:none;border-radius:9px;padding:.65rem .9rem;font-weight:700}
+    .primary{width:100%;background:linear-gradient(100deg,var(--gold),#a78320);color:#251800}
+    .error{color:var(--red);font-size:.88rem;min-height:18px}
+
+    .app{display:none}
+    .layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+    .sidebar{background:#101720;border-right:1px solid rgba(255,255,255,.08);padding:1rem;position:sticky;top:0;height:100vh}
+    .side-link{display:block;padding:.55rem .6rem;border-radius:8px;color:var(--muted);margin:.2rem 0}
+    .side-link.active,.side-link:hover{background:rgba(212,175,55,.15);color:#f3da8a}
+    .main{padding:1rem 1.2rem 2rem}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:.7rem;flex-wrap:wrap}
+    .toggle{display:flex;align-items:center;gap:.5rem;background:var(--panel);padding:.45rem .65rem;border-radius:999px;border:1px solid rgba(255,255,255,.1)}
+    .dot{height:10px;width:10px;border-radius:50%;background:var(--red)} .dot.online{background:var(--green)}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.8rem;margin:1rem 0}
+    .stat,.delivery{background:var(--panel);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:.85rem}
+    .stat b{font-size:1.2rem;color:var(--gold)} .muted{color:var(--muted)}
+    .deliveries{display:grid;gap:.7rem}
+    .delivery{border-left:5px solid var(--amber)} .delivery.urgent{border-left-color:var(--red)} .delivery.normal{border-left-color:var(--green)}
+    .delivery-head{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+    .status{font-size:.8rem;padding:.18rem .5rem;border-radius:999px}
+    .pending{background:rgba(245,181,59,.2);color:#ffce73}.picked{background:rgba(45,182,112,.2);color:#9ef4c4}.done{background:rgba(255,255,255,.15);color:#d2d7de}
+    .actions{display:flex;gap:.5rem;margin-top:.6rem;flex-wrap:wrap}
+    .sm{padding:.45rem .65rem;font-size:.8rem}
+    .pickup{background:#213147;color:#cae4ff}.deliver{background:#214633;color:#9cf2c1}
+    @media (max-width:780px){.layout{grid-template-columns:1fr}.sidebar{display:none;height:auto;position:static}}
+  </style>
+</head>
+<body>
+  <section class="auth" id="authView">
+    <form class="login-box" id="loginForm">
+      <h1>🚚 <span class="gold">Driver Portal</span></h1>
+      <p class="muted">Use approved credentials to access deliveries.</p>
+      <input id="username" placeholder="Username (driver1/driver2/driver3)" required />
+      <input id="password" type="password" placeholder="Password" required />
+      <p class="error" id="errorMsg"></p>
+      <button class="primary" type="submit">Sign In</button>
+    </form>
+  </section>
+
+  <section class="app" id="appView">
+    <div class="layout">
+      <aside class="sidebar">
+        <h3>🚚 DopeDash</h3>
+        <a class="side-link active" href="#">Dashboard</a>
+        <a class="side-link" href="#">My Deliveries</a>
+        <a class="side-link" href="#">Earnings</a>
+        <button class="primary" style="margin-top:1rem" id="logoutBtn">Logout</button>
+      </aside>
+      <main class="main">
+        <div class="top">
+          <h2>Driver Dashboard</h2>
+          <div class="toggle"><span id="statusDot" class="dot"></span><span id="statusText">Offline</span><button id="toggleBtn" class="sm">Go Online</button></div>
+        </div>
+        <section class="stats">
+          <article class="stat"><div class="muted">Today's Deliveries</div><b>12</b></article>
+          <article class="stat"><div class="muted">Earnings Today</div><b>$318</b></article>
+          <article class="stat"><div class="muted">Rating</div><b>4.9 ★</b></article>
+          <article class="stat"><div class="muted">Total Deliveries</div><b>824</b></article>
+        </section>
+        <h3>Active Deliveries</h3>
+        <section class="deliveries" id="deliveries"></section>
+      </main>
+    </div>
+  </section>
+
+  <script>
+    const validUsers = ['driver1','driver2','driver3'];
+    const authView = document.getElementById('authView');
+    const appView = document.getElementById('appView');
+    const errorMsg = document.getElementById('errorMsg');
+    const state = { online:false, deliveries:[
+      {emoji:'🌿',product:'Atlas Indica Reserve',address:'248 Queen St, Toronto',due:'12:30 PM',status:'Pending Pickup',urgency:'urgent'},
+      {emoji:'🍫',product:'Golden Goal Chocolate',address:'55 Main St, Boston',due:'1:10 PM',status:'Picked Up',urgency:'normal'},
+      {emoji:'💎',product:'Finals Shatter',address:'1100 Olive Ave, LA',due:'2:00 PM',status:'Pending Pickup',urgency:'urgent'}
+    ]};
+
+    const savedLogin = localStorage.getItem('driverLoggedIn') === 'true';
+    if (savedLogin) showApp();
+
+    document.getElementById('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value;
+      if (validUsers.includes(u) && p === 'driver2026') {
+        localStorage.setItem('driverLoggedIn','true');
+        showApp();
+      } else {
+        errorMsg.textContent = 'Invalid credentials. Try driver1 + driver2026.';
+      }
+    });
+
+    function showApp(){ authView.style.display='none'; appView.style.display='block'; renderDeliveries(); }
+
+    function renderDeliveries(){
+      const wrap = document.getElementById('deliveries');
+      wrap.innerHTML = state.deliveries.map((d, i)=>`
+        <article class="delivery ${d.urgency}">
+          <div class="delivery-head">
+            <strong>${d.emoji} ${d.product}</strong>
+            <span class="status ${d.status==='Pending Pickup'?'pending':d.status==='Picked Up'?'picked':'done'}">${d.status}</span>
+          </div>
+          <div class="muted">📍 ${d.address}</div>
+          <div class="muted">⏰ Due: ${d.due}</div>
+          <div class="actions">
+            <button class="sm pickup" onclick="updateStatus(${i}, 'Picked Up')">Pick Up</button>
+            <button class="sm deliver" onclick="updateStatus(${i}, 'Delivered')">Mark Delivered</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    window.updateStatus = (index, status) => { state.deliveries[index].status = status; renderDeliveries(); };
+
+    document.getElementById('toggleBtn').addEventListener('click', ()=>{
+      state.online = !state.online;
+      document.getElementById('statusDot').classList.toggle('online', state.online);
+      document.getElementById('statusText').textContent = state.online ? 'Online' : 'Offline';
+      document.getElementById('toggleBtn').textContent = state.online ? 'Go Offline' : 'Go Online';
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', ()=>{
+      localStorage.removeItem('driverLoggedIn');
+      location.reload();
+    });
+  </script>
+</body>
+</html>
